@@ -4,8 +4,8 @@
 # 适合：Debian 12/13, Linux 6.x, 2C/4G~8G 小型边缘节点
 #
 # 用法：
-#   bash tune-kernel.sh          # 干跑，只看差异
-#   bash tune-kernel.sh --apply  # 写入 /etc/sysctl.d/99-cdn-edge.conf 并立即生效
+#   bash tune-kernel.sh
+#   bash tune-kernel.sh --apply
 # =============================================================================
 
 set -euo pipefail
@@ -26,7 +26,6 @@ warn()  { echo -e "${YELLOW}[WARN]${NC}  $*"; }
 diff_() { echo -e "${CYAN}[DIFF]${NC}  $*"; }
 
 declare -A RECOMMEND=(
-    # --- TCP / 队列 ---
     ["net.core.default_qdisc"]="fq"
     ["net.ipv4.tcp_congestion_control"]="bbr"
     ["net.ipv4.tcp_mtu_probing"]="1"
@@ -37,7 +36,6 @@ declare -A RECOMMEND=(
     ["net.ipv4.tcp_no_metrics_save"]="1"
     ["net.ipv4.tcp_notsent_lowat"]="131072"
 
-    # --- 连接与队列容量 ---
     ["net.core.somaxconn"]="65535"
     ["net.ipv4.tcp_max_syn_backlog"]="65535"
     ["net.ipv4.ip_local_port_range"]="10000 65000"
@@ -46,11 +44,9 @@ declare -A RECOMMEND=(
     ["net.ipv4.tcp_synack_retries"]="3"
     ["net.ipv4.tcp_retries2"]="8"
 
-    # --- 网卡软中断预算，适度提高，不开 busy_poll ---
     ["net.core.netdev_budget"]="600"
     ["net.core.netdev_budget_usecs"]="12000"
 
-    # --- IPv4 安全 ---
     ["net.ipv4.conf.all.rp_filter"]="2"
     ["net.ipv4.conf.default.rp_filter"]="2"
     ["net.ipv4.conf.all.accept_redirects"]="0"
@@ -62,11 +58,9 @@ declare -A RECOMMEND=(
     ["net.ipv4.icmp_echo_ignore_broadcasts"]="1"
     ["net.ipv4.icmp_ignore_bogus_error_responses"]="1"
 
-    # --- IPv6 安全 ---
     ["net.ipv6.conf.all.accept_redirects"]="0"
     ["net.ipv6.conf.default.accept_redirects"]="0"
 
-    # --- VM ---
     ["vm.swappiness"]="10"
     ["vm.vfs_cache_pressure"]="50"
     ["vm.dirty_background_ratio"]="5"
@@ -75,7 +69,6 @@ declare -A RECOMMEND=(
     ["vm.dirty_writeback_centisecs"]="250"
     ["vm.min_free_kbytes"]="131072"
 
-    # --- 文件句柄 / inotify ---
     ["fs.file-max"]="2097152"
     ["fs.nr_open"]="2097152"
     ["fs.inotify.max_user_watches"]="65536"
@@ -97,7 +90,7 @@ echo "============================================================"
 echo "  CDN 边缘节点内核参数调优"
 echo "  Hostname: $(hostname)"
 echo "  CPU: $(nproc) vCPU"
-echo "  RAM: $(awk '/MemTotal/{printf \"%.1fG\", $2/1048576}' /proc/meminfo)"
+echo "  RAM: $(awk '/MemTotal/{printf "%.1fG", $2/1048576}' /proc/meminfo)"
 echo "  Kernel: $(uname -r)"
 echo "  Mode: $MODE"
 echo "============================================================"
